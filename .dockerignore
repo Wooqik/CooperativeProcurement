@@ -1,0 +1,6 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/TestResults
+**/analysis_results.json
