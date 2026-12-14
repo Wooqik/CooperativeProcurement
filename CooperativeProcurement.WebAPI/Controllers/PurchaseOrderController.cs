@@ -12,7 +12,17 @@ public class PurchaseOrderController : ControllerBase
 
     public PurchaseOrderController(PurchaseOrderService service)
     {
-        _service = service;
+        this._service = service;
+    }
+
+    [HttpGet]
+    public IActionResult GetOrders() => Ok(this._service.GetOrders());
+
+    [HttpGet("{id:guid}")]
+    public IActionResult GetOrder(Guid id)
+    {
+        var order = this._service.GetOrder(id);
+        return order is null ? NotFound() : Ok(order);
     }
 
     [HttpPost]
@@ -20,6 +30,9 @@ public class PurchaseOrderController : ControllerBase
     {
         try
         {
+            if (request.Items is null || request.Items.Any(item => item is null))
+                return BadRequest(new { Message = "Укажите позиции заказа." });
+
             var items = request.Items.Select(i => new CreateOrderItem
             {
                 Name = i.Name,
@@ -27,10 +40,10 @@ public class PurchaseOrderController : ControllerBase
                 UnitPrice = i.UnitPrice
             }).ToList();
 
-            var id = _service.CreateOrder(request.SupplierName, items);
+            var id = this._service.CreateOrder(request.SupplierName, items);
             return Ok(new { Id = id });
         }
-        catch (Exception ex)
+        catch (ArgumentException ex)
         {
             return BadRequest(new { Message = ex.Message });
         }
@@ -41,14 +54,18 @@ public class PurchaseOrderController : ControllerBase
     {
         try
         {
-            _service.UpdateStatus(id, request.Status);
+            this._service.UpdateStatus(id, request.Status);
             return Ok();
         }
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { Message = ex.Message });
         }
-        catch (Exception ex)
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { Message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
         {
             return BadRequest(new { Message = ex.Message });
         }

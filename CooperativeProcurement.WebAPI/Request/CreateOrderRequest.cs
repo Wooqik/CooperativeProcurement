@@ -1,4 +1,4 @@
-﻿namespace CooperativeProcurement.WebAPI.Request;
+namespace CooperativeProcurement.WebAPI.Request;
 
 public class CreateOrderRequest
 {

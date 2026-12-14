@@ -1,4 +1,4 @@
-﻿
+
 namespace CooperativeProcurement.Analyzers.Data;
 
 public class ClassInfo

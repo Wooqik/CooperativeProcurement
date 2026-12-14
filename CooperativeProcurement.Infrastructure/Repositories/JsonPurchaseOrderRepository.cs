@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using CooperativeProcurement.Core.Interfaces;
 using CooperativeProcurement.Core.Models;
 
@@ -10,10 +10,10 @@ public class JsonPurchaseOrderRepository : IPurchaseOrderRepository
 
     public JsonPurchaseOrderRepository(string filePath = "orders.json")
     {
-        _filePath = filePath;
-        if (!File.Exists(_filePath))
+        this._filePath = filePath;
+        if (!File.Exists(this._filePath))
         {
-            File.WriteAllText(_filePath, "[]");
+            File.WriteAllText(this._filePath, "[]");
         }
     }
 
@@ -34,12 +34,12 @@ public class JsonPurchaseOrderRepository : IPurchaseOrderRepository
             orders.Add(order);
 
         var json = JsonSerializer.Serialize(orders, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(_filePath, json);
+        File.WriteAllText(this._filePath, json);
     }
 
     public List<PurchaseOrder> GetAll()
     {
-        var json = File.ReadAllText(_filePath);
+        var json = File.ReadAllText(this._filePath);
         return JsonSerializer.Deserialize<List<PurchaseOrder>>(json) ?? new List<PurchaseOrder>();
     }
 }

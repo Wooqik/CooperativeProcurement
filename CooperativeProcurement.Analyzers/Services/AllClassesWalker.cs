@@ -1,4 +1,4 @@
-﻿using CooperativeProcurement.Analyzers.Data;
+using CooperativeProcurement.Analyzers.Data;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;

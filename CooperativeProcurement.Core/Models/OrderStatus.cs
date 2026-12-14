@@ -1,4 +1,4 @@
-﻿namespace CooperativeProcurement.Core.Models;
+namespace CooperativeProcurement.Core.Models;
 
 public enum OrderStatus
 {

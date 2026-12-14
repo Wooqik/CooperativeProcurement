@@ -17,8 +17,8 @@ RUN dotnet publish "CooperativeProcurement.WebAPI.csproj" -c Release -o /app/pub
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
 
 COPY --from=publish /app/publish .
 

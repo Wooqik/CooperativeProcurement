@@ -1,34 +1,32 @@
-name: .NET Build and Test
-
+name: .NET Build, Test and Docker
 on:
   push:
-    branches: [ master ]
+    branches: [main, master]
   pull_request:
-    branches: [ master ]
-
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 8.0.x
-
-    - name: Restore dependencies
-      run: dotnet restore CooperativeProcurement.sln
-
-    - name: Build
-      run: dotnet build CooperativeProcurement.sln --no-restore --configuration Release -p:TreatWarningsAsErrors=false -p:EnforceCodeStyleInBuild=false -p:RunAnalyzersDuringBuild=false
-
-    - name: Test
-      run: dotnet test CooperativeProcurement.sln --no-build --configuration Release --verbosity normal
-      continue-on-error: true
-
-    - name: Check formatting
-      run: dotnet format CooperativeProcurement.sln --verify-no-changes --verbosity diagnostic
-      continue-on-error: true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore CooperativeProcurement.sln
+      - run: dotnet build CooperativeProcurement.sln --no-restore --configuration Release
+      - run: dotnet test CooperativeProcurement.sln --no-build --configuration Release --collect "XPlat Code Coverage" --results-directory TestResults
+      - run: dotnet format CooperativeProcurement.sln --severity error --verify-no-changes --no-restore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: TestResults/**/coverage.cobertura.xml
+      - run: docker build -t cooperativeprocurement:ci .
+      - name: Verify the API in Docker
+        run: |
+          docker run -d -p 127.0.0.1:8080:8080 -e ASPNETCORE_ENVIRONMENT=Development --name coop-api cooperativeprocurement:ci
+          trap 'docker logs coop-api; docker rm -f coop-api' EXIT
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8080/swagger/v1/swagger.json > /tmp/swagger.json
+          curl -fsS http://127.0.0.1:8080/api/PurchaseOrder
