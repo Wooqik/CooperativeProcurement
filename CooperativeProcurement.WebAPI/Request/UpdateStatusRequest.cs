@@ -1,4 +1,4 @@
-﻿using CooperativeProcurement.Core.Models;
+using CooperativeProcurement.Core.Models;
 
 namespace CooperativeProcurement.WebAPI.Request;
 

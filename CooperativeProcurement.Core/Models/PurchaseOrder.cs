@@ -1,4 +1,4 @@
-﻿namespace CooperativeProcurement.Core.Models;
+namespace CooperativeProcurement.Core.Models;
 
 public class PurchaseOrder
 {
@@ -7,6 +7,10 @@ public class PurchaseOrder
     public List<OrderItem> Items { get; set; } = new();
     public decimal TotalAmount { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.New;
+
+    public bool IsValid() => !string.IsNullOrWhiteSpace(SupplierName)
+        && Items is { Count: > 0 }
+        && Items.All(item => item is not null && item.IsValid());
 
     public decimal CalculateTotal()
     {

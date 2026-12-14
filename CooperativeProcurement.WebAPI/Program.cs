@@ -4,12 +4,12 @@ using CooperativeProcurement.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// MVC и Swagger
+// MVC Рё Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Регистрация зависимостей (DI)
+// Р РµРіРёСЃС‚СЂР°С†РёСЏ Р·Р°РІРёСЃРёРјРѕСЃС‚РµР№ (DI)
 builder.Services.AddSingleton<IPurchaseOrderRepository, JsonPurchaseOrderRepository>();
 builder.Services.AddScoped<PurchaseOrderService>();
 

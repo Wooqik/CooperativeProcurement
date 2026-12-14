@@ -1,4 +1,4 @@
-﻿using CooperativeProcurement.Core.Interfaces;
+using CooperativeProcurement.Core.Interfaces;
 using CooperativeProcurement.Core.Models;
 
 namespace CooperativeProcurement.Core.Services;
@@ -9,11 +9,18 @@ public class PurchaseOrderService
 
     public PurchaseOrderService(IPurchaseOrderRepository repository)
     {
-        _repository = repository;
+        this._repository = repository;
     }
 
     public Guid CreateOrder(string supplierName, List<CreateOrderItem> items)
     {
+        if (string.IsNullOrWhiteSpace(supplierName))
+            throw new ArgumentException("Укажите имя поставщика.", nameof(supplierName));
+
+        ArgumentNullException.ThrowIfNull(items);
+        if (items.Any(item => item is null))
+            throw new ArgumentException("Позиция заказа не может быть пустой.", nameof(items));
+
         var order = new PurchaseOrder
         {
             ID = Guid.NewGuid(),
@@ -27,19 +34,29 @@ public class PurchaseOrderService
             }).ToList()
         };
 
+        if (!order.IsValid())
+            throw new ArgumentException("Добавьте корректные позиции заказа.", nameof(items));
+
         order.CalculateTotal();
-        _repository.Save(order);
+        this._repository.Save(order);
         return order.ID;
     }
 
+    public List<PurchaseOrder> GetOrders() => this._repository.GetAll();
+
+    public PurchaseOrder? GetOrder(Guid id) => this._repository.GetById(id);
+
     public void UpdateStatus(Guid id, OrderStatus status)
     {
-        var order = _repository.GetById(id);
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status), "Неизвестный статус заказа.");
+
+        var order = this._repository.GetById(id);
         if (order == null)
             throw new KeyNotFoundException($"Заказ с ID {id} не найден.");
 
         order.ChangeStatus(status);
-        _repository.Save(order);
+        this._repository.Save(order);
     }
 }
 
